@@ -23,8 +23,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     <ReactLenis
       root
       options={{
-        lerp: 0.15,
-        duration: 0.7,
+        // Semakin kecil lerp = semakin lambat & smooth gerakan scroll.
+        // Jangan set `duration`: kalau ada, dia menimpa lerp dan scroll jadi cepat/snappy.
+        lerp: 0.07,
         smoothWheel: true,
       }}
       autoRaf={false}
