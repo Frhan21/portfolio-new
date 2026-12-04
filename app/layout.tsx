@@ -6,6 +6,7 @@ import AuthProvider from './providers/auth-provider';
 import { ThemeProvider } from './providers/theme-provider';
 import { poppins } from './fonts';
 import FloatingChat from './components/floating-chat';
+import SiteTracker from './components/site-tracker';
 
 export const metadata: Metadata = {
   title: 'M Farhan Ramadhan | Portfolio',
@@ -32,6 +33,7 @@ export default function RootLayout({
             <QueryProvider>
               {children}
               <FloatingChat />
+              <SiteTracker />
             </QueryProvider>
           </AuthProvider>
         </ThemeProvider>

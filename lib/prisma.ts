@@ -8,15 +8,15 @@ const globalPrisma = globalThis as unknown as {
 const databaseUrl = new URL(process.env.DATABASE_URL!);
 const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, '\n');
 
-if (!ca) throw new Error('DATABASE_CA_CERT belum dikonfigurasi');
+// Default tetap SSL (require). Untuk Postgres lokal, tambahkan ?sslmode=disable di DATABASE_URL.
+const useSsl = databaseUrl.searchParams.get('sslmode') !== 'disable';
+
+if (useSsl && !ca) throw new Error('DATABASE_CA_CERT belum dikonfigurasi');
 databaseUrl.searchParams.delete('sslmode');
 
 const adapter = new PrismaPg({
   connectionString: databaseUrl.toString(),
-  ssl: {
-    rejectUnauthorized: true,
-    ca,
-  },
+  ssl: useSsl ? { rejectUnauthorized: true, ca } : undefined,
 });
 
 const prisma =

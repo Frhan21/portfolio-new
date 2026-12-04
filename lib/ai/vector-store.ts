@@ -10,10 +10,12 @@ export const vectorStore = async () => {
     throw new Error('DATABASE_URL belum dikonfigurasi');
   }
   const url = new URL(connectionString);
+  // Default tetap SSL (require). Untuk Postgres lokal, tambahkan ?sslmode=disable di DATABASE_URL.
+  const useSsl = url.searchParams.get('sslmode') !== 'disable';
   url.searchParams.delete('sslmode');
 
   const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, '\n');
-  if (!ca) {
+  if (useSsl && !ca) {
     throw new Error('DATABASE_CA_CERT belum dikonfigurasi');
   }
   const config = {
@@ -26,10 +28,7 @@ export const vectorStore = async () => {
     },
     postgresConnectionOptions: {
       connectionString: url.toString(),
-      ssl: {
-        rejectUnauthorized: true,
-        ca,
-      },
+      ssl: useSsl ? { rejectUnauthorized: true, ca } : undefined,
     },
   };
 

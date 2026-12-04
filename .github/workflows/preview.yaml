@@ -2,15 +2,43 @@ name: Develop CI & Vercel Preview
 
 # Trigger HANYA push ke develop.
 # Production tidak punya trigger/deployment otomatis.
+# NOTE: develop & production masih memakai database Aiven yang sama,
+# jadi `prisma migrate deploy` dijalankan DI SINI (preview/develop) dan
+# production cukup memakai hasilnya. Semua migration dari develop HARUS
+# additive/backward-compatible terhadap kode production lama.
+# Kalau sudah ada DB staging terpisah, pindahkan migrate ke workflow production.
+
 on:
   push:
     branches:
       - develop
 
 jobs:
+  migrate:
+    name: Apply Prisma migrations
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node Js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Apply Prisma migrations
+        run: npx prisma migrate deploy
+
   quality-check:
     name: CI (Prisma, Lint, Test, Build)
     runs-on: ubuntu-latest
+    needs: migrate
 
     # Env wajib agar prisma generate & build tidak error.
     # Pastikan DATABASE_CA_CERT ada di GitHub Secrets

@@ -2,6 +2,11 @@ name: Production CI & Vercel Deploy
 
 # Trigger HANYA saat push/merge masuk ke branch production.
 # (Merge develop -> production ikut memicunya; push ke develop tidak.)
+# NOTE: `prisma migrate deploy` dijalankan di preview.yaml (develop).
+# develop & production masih memakai database Aiven yang sama, jadi di sini
+# cukup build & deploy; schema sudah dibuat oleh workflow develop.
+# Kalau DB production nanti dipisah, tambahkan kembali job migrate di sini.
+
 on:
   push:
     branches:
