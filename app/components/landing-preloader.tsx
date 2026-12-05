@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Terminal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const sessionKey = 'portfolio-preloader-seen';
@@ -108,7 +109,8 @@ export function LandingPreloader() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          className="fixed inset-0 z-100 flex flex-col items-center justify-between overflow-hidden bg-slate-950 px-6 py-12 text-white select-none"
+          className="fixed inset-0 z-100 flex flex-col items-center justify-between overflow-hidden px-6 py-12 select-none"
+          style={{ background: 'var(--public-canvas)' }}
           initial={{ opacity: 1, y: 0 }}
           exit={{
             y: '-100%',
@@ -119,20 +121,38 @@ export function LandingPreloader() {
           }}
           aria-hidden="true"
         >
-          {/* Background Ambient Glow & Subtle Radial Pattern */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-primary/15 via-slate-950/80 to-slate-950" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-size-[4rem_4rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20" />
+          {/* Engineering grid + signal glow, theme-adaptive */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-70"
+            style={{
+              backgroundImage:
+                'linear-gradient(var(--public-grid) 1px, transparent 1px), linear-gradient(90deg, var(--public-grid) 1px, transparent 1px)',
+              backgroundSize: '56px 56px',
+              maskImage:
+                'radial-gradient(ellipse 70% 60% at 50% 45%, #000 60%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 70% 60% at 50% 45%, #000 60%, transparent 100%)',
+            }}
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 55% 45% at 50% 48%, rgba(254,119,67,0.14), transparent 70%)',
+            }}
+          />
 
           {/* Top Header / Brand Tag */}
           <motion.div
-            className="relative z-10 flex items-center justify-between w-full max-w-5xl text-xs font-mono tracking-widest text-slate-400 uppercase"
+            className="relative z-10 flex w-full max-w-5xl items-center justify-between font-mono text-xs uppercase tracking-widest"
+            style={{ color: 'var(--public-muted)' }}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-              <span>PORTFOLIO OS</span>
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#fe7743]" />
+              <span>NERD SIGNAL</span>
             </div>
             <span>v2.0 // 2026</span>
           </motion.div>
@@ -149,35 +169,47 @@ export function LandingPreloader() {
             }}
             transition={{ duration: 0.5 }}
           >
-            {/* Logo Badge */}
-            <div className="relative group">
-              <div className="absolute -inset-1 rounded-full bg-linear-to-r from-primary/50 to-cyan-500/50 opacity-75 blur-md animate-pulse" />
-              <div className="relative grid size-16 place-items-center rounded-full border border-primary/50 bg-slate-900/90 shadow-2xl backdrop-blur-xl">
-                <span className="text-xl font-black tracking-tighter text-transparent bg-clip-text bg-linear-to-br from-white via-slate-100 to-primary">
-                  FR
-                </span>
+            {/* Terminal monogram — same identity as the navbar wordmark */}
+            <div className="relative">
+              <div className="absolute -inset-1 animate-pulse rounded-2xl bg-[#fe7743]/40 opacity-70 blur-md" />
+              <div
+                className="relative grid size-16 place-items-center rounded-2xl border shadow-2xl backdrop-blur-xl"
+                style={{
+                  background: 'var(--public-surface)',
+                  borderColor: 'rgba(254, 119, 67, 0.5)',
+                }}
+              >
+                <Terminal
+                  className="size-7 text-[#fe7743]"
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                />
               </div>
             </div>
 
             {/* Large Sleek Percentage Counter */}
-            <div className="flex items-baseline justify-center font-mono font-bold tracking-tighter text-white">
-              <span className="text-6xl sm:text-7xl md:text-8xl transition-all duration-75">
+            <div
+              className="flex items-baseline justify-center font-mono font-bold tracking-tighter"
+              style={{ color: 'var(--public-ink)' }}
+            >
+              <span className="text-6xl transition-all duration-75 sm:text-7xl md:text-8xl">
                 {String(progress).padStart(2, '0')}
               </span>
-              <span className="text-2xl sm:text-3xl text-primary font-sans ml-1">
+              <span className="ml-1 text-2xl text-[#fe7743] sm:text-3xl">
                 %
               </span>
             </div>
 
             {/* Dynamic Status Text */}
-            <div className="h-5 flex items-center justify-center overflow-hidden">
+            <div className="flex h-5 items-center justify-center overflow-hidden">
               <motion.p
                 key={statusText}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="text-xs font-mono font-semibold tracking-[0.3em] text-slate-300 uppercase"
+                className="font-mono text-xs font-semibold uppercase tracking-[0.3em]"
+                style={{ color: 'var(--public-muted)' }}
               >
                 {statusText}
               </motion.p>
@@ -186,17 +218,25 @@ export function LandingPreloader() {
 
           {/* Bottom Progress Bar */}
           <motion.div
-            className="relative z-10 flex flex-col items-center gap-2 w-full max-w-xs"
+            className="relative z-10 flex w-full max-w-xs flex-col items-center gap-2"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
             transition={{ duration: 0.4, delay: 0.1 }}
           >
-            <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800/80 p-0.5 border border-slate-700/50">
-              <motion.div
-                className="h-full rounded-full bg-linear-to-r from-primary via-cyan-400 to-primary shadow-[0_0_12px_rgba(59,130,246,0.8)]"
-                style={{ width: `${progress}%` }}
-                transition={{ ease: 'linear' }}
+            <div
+              className="w-full overflow-hidden rounded-full border p-0.5"
+              style={{
+                background: 'var(--public-elevated)',
+                borderColor: 'var(--public-line)',
+              }}
+            >
+              <div
+                className="h-full rounded-full shadow-[0_0_14px_rgba(254,119,67,0.7)]"
+                style={{
+                  width: `${progress}%`,
+                  background: 'linear-gradient(90deg, #fe7743, #ffb08a)',
+                }}
               />
             </div>
           </motion.div>

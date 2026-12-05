@@ -1,9 +1,12 @@
 'use client';
 
-import { Card3D } from '@/components/ui/card-3d';
-import { Button } from '@/components/ui/button';
-import { Briefcase } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowDown, ArrowUpRight, Sparkle } from 'lucide-react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import {
   SiGo,
@@ -13,143 +16,168 @@ import {
   SiReact,
   SiTypescript,
 } from 'react-icons/si';
-import { fadeIn, fadeUp } from '../motions';
-import { PortfolioProfile } from '@/model/profile';
+import type { PortfolioProfile } from '@/model/profile';
+import { useMotionCapability } from '@/components/public/use-motion-capability';
+import TrueFocus from '@/components/public/reactbits/TrueFocus';
+import RotatingText from '@/components/public/reactbits/RotatingText';
+import { ChipParallax } from '@/components/public/parallax';
 import CvModal from './cv-modal';
 
-interface HomeProps {
-  profile: PortfolioProfile;
-}
+const floatChips = [
+  { Icon: SiReact, color: '#22d3ee', style: { top: '16%', left: '4%' } },
+  {
+    Icon: SiLaravel,
+    color: '#ef4444',
+    style: { top: '18%', right: '9%' },
+    desktopOnly: true,
+  },
+  { Icon: SiNodedotjs, color: '#16a34a', style: { top: '48%', left: '7%' } },
+  {
+    Icon: SiNextdotjs,
+    color: undefined,
+    style: { bottom: '22%', left: '12%' },
+    desktopOnly: true,
+  },
+  {
+    Icon: SiTypescript,
+    color: '#2563eb',
+    style: { bottom: '34%', right: '8%' },
+    desktopOnly: true,
+  },
+  { Icon: SiGo, color: '#06b6d4', style: { top: '44%', right: '4%' } },
+];
 
-const Home = ({ profile }: HomeProps) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+export default function Home({ profile }: { profile: PortfolioProfile }) {
   const sectionRef = useRef<HTMLElement>(null);
-
+  const capability = useMotionCapability();
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
-
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const contentScale = useTransform(scrollYProgress, [0, 0.7], [1, 0.95]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 110]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.1]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 50);
-    return () => clearTimeout(timer);
+    // ReactBits text effects measure the DOM and must run after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
   }, []);
 
   return (
-    <motion.section
-      ref={sectionRef}
-      className="relative mx-auto min-h-[85vh] sm:min-h-[90vh] flex w-full max-w-6xl flex-col items-center justify-center py-16 sm:py-20 px-4 sm:px-6"
+    <section
       id="home"
-      initial="hidden"
-      animate={isLoaded ? 'visible' : 'hidden'}
-      viewport={{ once: true, amount: 0.3 }}
-      variants={fadeIn}
+      ref={sectionRef}
+      className="signal-hero public-container"
     >
-      {/* Floating Icons (Desktop mostly) - Optimized without infinite JS animations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          animate={{ y: [-10, 10, -10] }}
-          transition={{ repeat: Infinity, duration: 5 }}
-          className="absolute top-[16%] left-[3%] md:left-[10%] md:top-[20%] bg-white dark:bg-card p-2.5 md:p-4 rounded-2xl md:rounded-3xl shadow-xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 hover:-translate-y-2 transition-transform duration-300"
-        >
-          <SiReact className="text-cyan-400 text-2xl md:text-4xl" />
-        </motion.div>
-
-        <motion.div
-          animate={{ y: [-10, 10, -10] }}
-          transition={{ repeat: Infinity, duration: 6 }}
-          className="absolute hidden md:block top-[15%] right-[15%] bg-white dark:bg-card p-4 rounded-3xl shadow-xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 hover:-translate-y-2 transition-transform duration-300"
-        >
-          <SiLaravel className="text-red-500 text-3xl" />
-        </motion.div>
-
-        <motion.div
-          animate={{ y: [-10, 10, -10] }}
-          transition={{ repeat: Infinity, duration: 10 }}
-          className="absolute top-[10%] right-[3%] md:top-[45%] md:right-auto md:left-[5%] bg-white dark:bg-card p-2.5 md:p-4 rounded-2xl md:rounded-3xl shadow-xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 hover:-translate-y-2 transition-transform duration-300"
-        >
-          <SiNodedotjs className="text-green-600 text-2xl md:text-3xl" />
-        </motion.div>
-
-        <motion.div
-          animate={{ y: [-10, 10, -10] }}
-          transition={{ repeat: Infinity, duration: 8 }}
-          className="absolute hidden md:block bottom-[20%] left-[10%] bg-white dark:bg-card p-4 rounded-3xl shadow-xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 hover:-translate-y-2 transition-transform duration-300"
-        >
-          <SiNextdotjs className="text-black dark:text-white text-3xl" />
-        </motion.div>
-
-        <motion.div className="absolute hidden md:block bottom-[35%] right-[10%] bg-white dark:bg-card p-4 rounded-3xl shadow-xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 hover:-translate-y-2 transition-transform duration-300">
-          <SiTypescript className="text-blue-600 text-3xl" />
-        </motion.div>
-
-        <motion.div className="absolute hidden md:block top-[40%] right-[5%] bg-white dark:bg-card p-4 rounded-3xl shadow-xl shadow-orange-500/10 border border-slate-100 dark:border-slate-800 hover:-translate-y-2 transition-transform duration-300">
-          <SiGo className="text-cyan-500 text-3xl" />
-        </motion.div>
-
-        {/* Sparkles */}
-        <div className="absolute top-[10%] left-[25%] text-orange-400 text-2xl animate-pulse">
-          ✦
-        </div>
-        <div className="absolute top-[5%] right-[30%] text-slate-700 dark:text-slate-300 text-3xl animate-pulse delay-75">
-          ✦
-        </div>
-        <div className="absolute bottom-[25%] left-[15%] text-orange-400 text-3xl animate-pulse delay-150">
-          ✧
-        </div>
-        <div className="absolute bottom-[20%] right-[15%] text-slate-700 dark:text-slate-300 text-2xl animate-pulse delay-300">
-          ✦
-        </div>
+      {/* Floating tech chips — ambient, pointer-transparent, static under reduced motion. */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {floatChips.map(({ Icon, color, style, desktopOnly }, index) => (
+          <ChipParallax
+            key={style.top + (style.left ?? '') + (style.right ?? '')}
+            progress={scrollYProgress}
+            depth={(index % 2 === 0 ? 1 : -1) * (40 + index * 18)}
+          >
+            <motion.div
+              className={`hero-float${desktopOnly ? ' hidden md:grid' : ''}`}
+              style={style}
+              {...(!reduceMotion && {
+                animate: { y: [-9, 9, -9] },
+                transition: {
+                  repeat: Infinity,
+                  duration: 5 + index * 1.3,
+                  ease: 'easeInOut',
+                },
+              })}
+            >
+              <Icon style={color ? { color } : undefined} />
+            </motion.div>
+          </ChipParallax>
+        ))}
+        <Sparkle
+          className="hero-sparkle"
+          style={{ top: '12%', left: '26%' }}
+          size={18}
+        />
+        <Sparkle
+          className="hero-sparkle hidden md:block"
+          style={{ top: '8%', right: '30%' }}
+          size={22}
+        />
+        <Sparkle
+          className="hero-sparkle"
+          style={{ bottom: '24%', left: '18%' }}
+          size={22}
+        />
+        <Sparkle
+          className="hero-sparkle hidden md:block"
+          style={{ bottom: '18%', right: '16%' }}
+          size={16}
+        />
       </div>
 
-      {/* Main Content */}
       <motion.div
-        style={{ y: contentY, opacity: contentOpacity, scale: contentScale }}
-        className="flex flex-col items-center text-center z-10 w-full"
+        className="signal-hero-copy"
+        style={
+          reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }
+        }
       >
-        <Card3D intensity={15} enableGlare={false}>
-          <motion.div
-            variants={fadeUp}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-sm mb-6 sm:mb-8"
-          >
-            <span className="text-lg sm:text-xl">👋</span>
-            <span>Hello, I&apos;m {profile.displayName}</span>
-          </motion.div>
-        </Card3D>
-
-        <motion.h1
-          className="text-4xl sm:text-5xl md:text-7xl lg:text-[90px] font-extrabold leading-[1.1] text-slate-900 dark:text-white tracking-tight mb-8 sm:mb-12 max-w-5xl mx-auto"
-          variants={fadeUp}
-          transition={{ delay: 0.1 }}
-        >
-          {profile.headline}
-        </motion.h1>
-
-        <motion.div
-          className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-4xl px-2 sm:px-0"
-          variants={fadeUp}
-          transition={{ delay: 0.2 }}
-        >
-          <Button
-            className="w-full sm:w-[300px] flex items-center justify-center gap-2 rounded-full bg-primary px-8 sm:px-10 py-5 sm:py-6 text-sm sm:text-base font-bold text-slate-950 shadow-xl shadow-orange-500/25 hover:bg-primary/90 transition-all active:scale-[0.98]"
-            asChild
-          >
-            <a href="#projects">
-              View my Work
-              <Briefcase />
-            </a>
-          </Button>
+        <p className="hero-badge">
+          <span className="signal-dot" />
+          Hello, I’m {profile.displayName}
+        </p>
+        {mounted ? (
+          <div className="hero-focus" role="heading" aria-level={1}>
+            <span className="sr-only">{profile.headline}</span>
+            <span aria-hidden="true">
+              <TrueFocus
+                sentence={profile.headline}
+                focusStyle="brackets"
+                borderColor="#fe7743"
+                glowColor="rgba(254, 119, 67, 0.35)"
+                cornerSize={14}
+                borderWidth={2}
+                blurAmount={capability.spatial ? 3 : 0}
+                animationDuration={0.55}
+                pauseBetweenAnimations={2.2}
+                manualMode={!capability.spatial}
+              />
+            </span>
+          </div>
+        ) : (
+          <h1 className="hero-focus">{profile.headline}</h1>
+        )}
+        <div className="hero-rotation">
+          <span>I build</span>
+          {mounted && (
+            <span aria-label="Frontend, backend and fullstack development">
+              <RotatingText
+                texts={['interfaces.', 'APIs.', 'fullstack apps.']}
+                effect="flip"
+                rotationInterval={3200}
+                auto={capability.spatial}
+                mainClassName="hero-rotating-text"
+              />
+            </span>
+          )}
+        </div>
+        <p className="hero-description">
+          From the first interaction to the systems behind it. Explore the
+          projects, tools, and experiments that shape how I build.
+        </p>
+        <div className="hero-actions">
+          <a href="#projects" className="public-button">
+            Explore my work <ArrowUpRight size={18} />
+          </a>
           {profile.cvUrl && (
             <CvModal cvUrl={profile.cvUrl} name={profile.displayName} />
           )}
-        </motion.div>
+        </div>
+        <a className="hero-scroll" href="#about">
+          <ArrowDown size={16} /> A little about me
+        </a>
       </motion.div>
-    </motion.section>
+    </section>
   );
-};
-
-export default Home;
+}

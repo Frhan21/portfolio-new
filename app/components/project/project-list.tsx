@@ -1,7 +1,6 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { Category } from '@/model/category';
+import type { Category } from '@/model/category';
 import type { Project } from '@/model/project';
 import {
   Select,
@@ -10,12 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Layers } from 'lucide-react';
+import { ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import CardComponent from '../card';
-import { fadeUp } from '../motions';
 
 export default function ProjectList({
   projects,
@@ -25,92 +22,71 @@ export default function ProjectList({
   categories: Category[];
 }) {
   const [activeCategory, setActiveCategory] = useState<string>('All');
-
   const filteredProjects =
     activeCategory === 'All'
       ? projects
-      : projects.filter((p) => p.category?.title === activeCategory);
-
+      : projects.filter(
+          (project) => project.category?.title === activeCategory
+        );
   const displayProjects = filteredProjects.slice(0, 6);
 
   return (
-    <div className="w-full flex flex-col items-center">
-      {/* Category Filter - Select Dropdown */}
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        className="flex items-center justify-center gap-3 mb-10 w-full"
-      >
-        <div className="relative">
-          <Select
-            value={activeCategory}
-            onValueChange={(val) => setActiveCategory(val)}
+    <div className="w-full min-w-0">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <p
+          className="public-muted text-xs"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {displayProjects.length}{' '}
+          {displayProjects.length === 1 ? 'project' : 'projects'} shown
+        </p>
+        <Select value={activeCategory} onValueChange={setActiveCategory}>
+          <SelectTrigger
+            aria-label="Filter projects by category"
+            className="min-h-11 w-full max-w-full rounded-xl border-[var(--public-line)] bg-[var(--public-surface)] px-4 text-sm sm:w-60"
           >
-            <SelectTrigger className="w-[200px] rounded-full border-slate-200 dark:border-slate-700 bg-white dark:bg-card shadow-sm px-5 py-5 h-auto text-sm font-semibold text-slate-700 dark:text-slate-300 [&_svg:not([class*='text-'])]:text-slate-400">
-              <Layers size={16} className="mr-1 text-primary" />
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent className="rounded-2xl border-slate-200 dark:border-slate-700">
-              <SelectItem
-                value="All"
-                className="rounded-lg text-sm font-medium cursor-pointer focus:bg-orange-50 dark:focus:bg-orange-500/10 focus:text-orange-600 dark:focus:text-orange-400"
-              >
-                All Categories
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <SelectValue placeholder="All categories" />
+          </SelectTrigger>
+          <SelectContent className="rounded-xl">
+            <SelectItem value="All">All categories</SelectItem>
+            {categories.map((category) => (
+              <SelectItem key={category.id} value={category.title}>
+                {category.title}
               </SelectItem>
-              {categories.map((cat) => (
-                <SelectItem
-                  key={cat.id}
-                  value={cat.title}
-                  className="rounded-lg text-sm font-medium cursor-pointer focus:bg-orange-50 dark:focus:bg-orange-500/10 focus:text-orange-600 dark:focus:text-orange-400"
-                >
-                  {cat.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </motion.div>
-
-      {/* Projects Grid with Animation */}
-      <div className="w-full min-h-[300px]">
-        {displayProjects.length === 0 ? (
-          <section className="flex flex-col items-center justify-center text-center w-full py-16">
-            <p className="text-gray-500">
-              No projects available for this category.
-            </p>
-          </section>
-        ) : (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeCategory}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="w-full"
-            >
-              <CardComponent projects={displayProjects} priorityFirstImage />
-            </motion.div>
-          </AnimatePresence>
-        )}
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="mt-12 flex justify-center"
-      >
-        <Button
-          className="px-8 py-6 rounded-full bg-white border border-slate-200 text-slate-900 hover:bg-slate-50 font-bold shadow-sm flex items-center gap-2 dark:bg-card dark:border-slate-800 dark:text-white dark:hover:bg-slate-800"
-          asChild
+      {displayProjects.length === 0 ? (
+        <div className="public-card flex min-h-60 flex-col items-center justify-center p-6 text-center">
+          <p className="public-muted">
+            No projects available for this category.
+          </p>
+          {activeCategory !== 'All' && (
+            <button
+              type="button"
+              onClick={() => setActiveCategory('All')}
+              className="public-button-secondary mt-4 min-h-11 px-5"
+            >
+              Show all categories
+            </button>
+          )}
+        </div>
+      ) : (
+        <CardComponent projects={displayProjects} />
+      )}
+
+      <div className="mt-10 flex justify-end">
+        <Link
+          href="/projects"
+          className="public-button-secondary inline-flex min-h-12 items-center justify-center gap-3 px-6 text-sm font-medium"
         >
-          <Link href="/projects">View All Projects &rarr;</Link>
-        </Button>
-      </motion.div>
+          All projects <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

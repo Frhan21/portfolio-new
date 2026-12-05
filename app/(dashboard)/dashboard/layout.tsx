@@ -27,7 +27,7 @@ export default function DashboardLayout({
         id="dashboard-content"
         className="min-h-svh w-full min-w-0 flex-1 md:p-2 md:pl-0"
       >
-        <div className="flex min-h-svh flex-col overflow-hidden bg-[var(--dashboard-canvas)] md:min-h-[calc(100svh-1rem)] md:rounded-2xl md:border md:border-border/70 md:shadow-[0_18px_60px_-42px_rgba(31,41,55,0.45)]">
+        <div className="dashboard-canvas flex min-h-svh flex-col overflow-hidden bg-[var(--dashboard-canvas)] md:min-h-[calc(100svh-1rem)] md:rounded-2xl md:border md:border-border/70 md:shadow-[0_18px_60px_-42px_rgba(31,41,55,0.45)]">
           <DashboardHeader />
           <div className="flex-1 overflow-auto">
             <div className="border-b border-border/60 px-4 py-3 sm:px-6 lg:px-8">

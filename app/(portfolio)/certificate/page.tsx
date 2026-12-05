@@ -1,66 +1,48 @@
 'use client';
 
-import Header from '../components/header';
-import Pagination from '../components/pagination';
 import CertificateCard from './components/card';
 import { useQueryCertificate } from '@/app/components/certificate/hooks/use-query-certificate';
-import { CertificateCardSkeleton } from './components/certificate-skeleton';
-import { use } from 'react';
 
-const PAGE_SIZE = 6;
+// One page, every certificate, shown as a grid.
+const PAGE_SIZE = 100;
 
-type CertificatePageProps = {
-  searchParams?: Promise<{ page?: string }> | { page?: string };
-};
-
-const CertificatePage = ({ searchParams }: CertificatePageProps) => {
-  const resolvedSearchParams =
-    searchParams instanceof Promise ? use(searchParams) : searchParams;
-  const requestedPage = Number(resolvedSearchParams?.page ?? '1');
-  const currentPage =
-    Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-
-  const { data, isLoading, isError } = useQueryCertificate(
-    PAGE_SIZE,
-    currentPage
-  );
-
-  const totalPages = data?.meta.totalPages ?? 1;
-  const totalItems = data?.meta.total ?? 0;
-  const paginatedCertificates = data?.items ?? [];
-  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-  const endItem = Math.min(currentPage * PAGE_SIZE, totalItems);
-  const pageLabel = `${startItem}-${endItem}`;
+const CertificatePage = () => {
+  const { data, isLoading, isError } = useQueryCertificate(PAGE_SIZE, 1);
+  const certificates = data?.items ?? [];
 
   return (
-    <div className="mt-5 space-y-8 px-4 md:px-6 mb-20">
-      <Header
-        title="License & Certification"
-        description="Proof of competency and continuous learning in modern technologies."
-      />
+    <div className="public-container space-y-10 pb-20 pt-10 sm:pt-16">
+      <header className="grid gap-6 border-b border-[var(--public-line)] pb-10 md:grid-cols-[1.4fr_1fr] md:items-end">
+        <div>
+          <p className="hero-badge">
+            <span className="signal-dot" />
+            Learning / Credentials
+          </p>
+          <h1 className="public-heading">License &amp; certification.</h1>
+        </div>
+        <p className="public-muted max-w-sm text-sm leading-7 md:justify-self-end">
+          Proof of competency and continuous learning in modern technologies.
+        </p>
+      </header>
       {isLoading ? (
-        <div className="grid w-full gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-            <CertificateCardSkeleton key={i} />
+        <div
+          role="status"
+          aria-label="Loading certificates"
+          className="grid w-full gap-8 sm:grid-cols-2"
+        >
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-72 animate-pulse rounded-2xl bg-[var(--public-elevated)]"
+            />
           ))}
         </div>
-      ) : isError || !paginatedCertificates.length ? (
-        <section className="flex min-h-[200px] flex-col items-center justify-center text-center">
-          <p className="text-gray-600 dark:text-gray-400">
-            Certificate data is not available yet.
-          </p>
+      ) : isError || !certificates.length ? (
+        <section className="public-card p-10">
+          <p className="public-muted">Certificate data is not available yet.</p>
         </section>
       ) : (
-        <>
-          <CertificateCard certificates={paginatedCertificates} />
-          <Pagination
-            page={currentPage}
-            totalItems={totalItems}
-            totalPage={totalPages}
-            pageLabel={pageLabel}
-            basePath="/certificate"
-          />
-        </>
+        <CertificateCard certificates={certificates} />
       )}
     </div>
   );

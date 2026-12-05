@@ -19,6 +19,15 @@ type Message = {
   error?: boolean;
 };
 
+// Staged thinking status, in order, so waiting feels alive instead of frozen.
+const pendingStages = [
+  'Mencari jawaban…',
+  'Membaca konteks…',
+  'Menemukan jawaban…',
+];
+
+type TypingState = { id: string; count: number; full: number };
+
 export default function FloatingChat() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
@@ -27,6 +36,8 @@ export default function FloatingChat() {
   const [pending, setPending] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [validationError, setValidationError] = useState('');
+  const [pendingStage, setPendingStage] = useState(0);
+  const [typing, setTyping] = useState<TypingState | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -57,6 +68,32 @@ export default function FloatingChat() {
     });
   }, [messages, pending]);
 
+  useEffect(() => {
+    if (!pending) return;
+    setPendingStage(0);
+    const interval = window.setInterval(() => {
+      setPendingStage((stage) => Math.min(pendingStages.length - 1, stage + 1));
+    }, 1100);
+    return () => window.clearInterval(interval);
+  }, [pending]);
+
+  // Typewriter reveal for fresh assistant answers; reduced motion skips it.
+  useEffect(() => {
+    if (!typing || reduceMotion) return;
+    if (typing.count >= typing.full) {
+      setTyping(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setTyping((current) =>
+        current
+          ? { ...current, count: Math.min(current.full, current.count + 5) }
+          : current
+      );
+    }, 16);
+    return () => window.clearTimeout(timer);
+  }, [typing, reduceMotion]);
+
   if (pathname === '/dashboard' || pathname.startsWith('/dashboard/'))
     return null;
 
@@ -68,6 +105,8 @@ export default function FloatingChat() {
     }
     if (pending) return;
     setValidationError('');
+    // If the previous answer is still typing, complete it instantly.
+    setTyping(null);
 
     setMessages((current) => [
       ...current,
@@ -90,10 +129,18 @@ export default function FloatingChat() {
             : 'Chat is temporarily unavailable. Please try again.'
         );
       }
+      const answerId = crypto.randomUUID();
       setMessages((current) => [
         ...current,
-        { id: crypto.randomUUID(), role: 'assistant', content: result.answer },
+        { id: answerId, role: 'assistant', content: result.answer },
       ]);
+      if (!reduceMotion && result.answer.length > 0) {
+        setTyping(null);
+        // Register typing AFTER the message exists so the slice renders live.
+        requestAnimationFrame(() =>
+          setTyping({ id: answerId, count: 0, full: result.answer.length })
+        );
+      }
     } catch (error) {
       setMessages((current) => [
         ...current,
@@ -146,7 +193,12 @@ export default function FloatingChat() {
             className="fixed inset-x-3 bottom-3 top-3 flex flex-col overflow-hidden rounded-2xl bg-background text-foreground shadow-2xl sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(650px,calc(100dvh-3rem))] sm:w-[400px]"
           >
             <header className="flex items-center gap-3 bg-card px-5 py-4 text-card-foreground">
-              <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <span
+                className="flex size-10 items-center justify-center rounded-full text-white"
+                style={{
+                  background: 'linear-gradient(135deg, #fe7743, #ff9e70)',
+                }}
+              >
                 <Bot className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -193,71 +245,83 @@ export default function FloatingChat() {
                 </div>
               )}
 
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`w-fit max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${
-                    message.role === 'user'
-                      ? 'ml-auto rounded-tr-sm bg-primary text-primary-foreground'
-                      : message.error
-                        ? 'rounded-tl-sm bg-destructive text-destructive-foreground'
-                        : 'rounded-tl-sm bg-muted'
-                  }`}
-                >
-                  {message.role === 'assistant' && !message.error ? (
-                    <ReactMarkdown
-                      skipHtml
-                      components={{
-                        p: ({ children }) => (
-                          <p className="mb-2 last:mb-0">{children}</p>
-                        ),
-                        ul: ({ children }) => (
-                          <ul className="my-2 list-disc space-y-1 pl-5">
-                            {children}
-                          </ul>
-                        ),
-                        ol: ({ children }) => (
-                          <ol className="my-2 list-decimal space-y-1 pl-5">
-                            {children}
-                          </ol>
-                        ),
-                        a: ({ children, href }) => (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-medium underline underline-offset-2"
-                          >
-                            {children}
-                          </a>
-                        ),
-                        code: ({ children }) => (
-                          <code className="rounded bg-background px-1 py-0.5 text-xs">
-                            {children}
-                          </code>
-                        ),
-                      }}
-                    >
-                      {message.content}
-                    </ReactMarkdown>
-                  ) : (
-                    message.content
-                  )}
-                </div>
-              ))}
+              {messages.map((message) => {
+                const isTyping = message.id === typing?.id;
+                const content = isTyping
+                  ? message.content.slice(0, typing.count)
+                  : message.content;
+                return (
+                  <div
+                    key={message.id}
+                    className={`w-fit max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${
+                      message.role === 'user'
+                        ? 'ml-auto rounded-tr-sm bg-primary text-primary-foreground'
+                        : message.error
+                          ? 'rounded-tl-sm bg-destructive text-destructive-foreground'
+                          : 'rounded-tl-sm bg-muted'
+                    }`}
+                  >
+                    {message.role === 'assistant' && !message.error ? (
+                      <ReactMarkdown
+                        skipHtml
+                        components={{
+                          p: ({ children }) => (
+                            <p className="mb-2 last:mb-0">{children}</p>
+                          ),
+                          ul: ({ children }) => (
+                            <ul className="my-2 list-disc space-y-1 pl-5">
+                              {children}
+                            </ul>
+                          ),
+                          ol: ({ children }) => (
+                            <ol className="my-2 list-decimal space-y-1 pl-5">
+                              {children}
+                            </ol>
+                          ),
+                          a: ({ children, href }) => (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-medium underline underline-offset-2"
+                            >
+                              {children}
+                            </a>
+                          ),
+                          code: ({ children }) => (
+                            <code className="rounded bg-background px-1 py-0.5 text-xs">
+                              {children}
+                            </code>
+                          ),
+                        }}
+                      >
+                        {content}
+                      </ReactMarkdown>
+                    ) : (
+                      content
+                    )}
+                  </div>
+                );
+              })}
 
               {pending && (
                 <div
-                  className="flex w-fit items-center gap-1 rounded-2xl rounded-tl-sm bg-muted px-4 py-4"
-                  aria-label="Assistant is thinking"
+                  className="flex w-fit flex-col gap-2 rounded-2xl rounded-tl-sm bg-muted px-4 py-3.5"
+                  aria-label={pendingStages[pendingStage]}
                 >
-                  {[0, 1, 2].map((dot) => (
-                    <span
-                      key={dot}
-                      className="size-1.5 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none"
-                      style={{ animationDelay: `${dot * 150}ms` }}
-                    />
-                  ))}
+                  <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <Bot className="size-3.5 text-primary" aria-hidden="true" />
+                    {pendingStages[pendingStage]}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    {[0, 1, 2].map((dot) => (
+                      <span
+                        key={dot}
+                        className="size-1.5 animate-pulse rounded-full bg-primary/70 motion-reduce:animate-none"
+                        style={{ animationDelay: `${dot * 150}ms` }}
+                      />
+                    ))}
+                  </span>
                 </div>
               )}
             </div>
@@ -268,7 +332,7 @@ export default function FloatingChat() {
             >
               <p role="status" className="sr-only">
                 {pending
-                  ? 'Assistant is thinking'
+                  ? pendingStages[pendingStage]
                   : validationError || messages.at(-1)?.content}
               </p>
               {validationError && (
@@ -317,9 +381,19 @@ export default function FloatingChat() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? 'Close portfolio chat' : 'Open portfolio chat'}
-        className={`size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${open ? 'hidden' : 'flex'}`}
+        className={`relative size-14 items-center justify-center rounded-full text-white shadow-[0_14px_38px_-10px_rgba(254,119,67,0.65)] transition-transform hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${open ? 'hidden' : 'flex'}`}
+        style={{ background: 'linear-gradient(135deg, #fe7743, #ff9e70)' }}
       >
-        {open ? <X className="size-5" /> : <MessageCircle className="size-6" />}
+        {/* Pulse ring + presence dot: the launcher reads as "alive". */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 animate-ping rounded-full bg-[#fe7743]/50 motion-reduce:animate-none"
+        />
+        <MessageCircle className="relative size-6" />
+        <span
+          aria-hidden="true"
+          className="absolute -top-0.5 right-0 size-3 rounded-full border-2 border-background bg-emerald-400"
+        />
       </button>
     </div>
   );

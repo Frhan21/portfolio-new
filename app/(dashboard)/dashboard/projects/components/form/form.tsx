@@ -61,6 +61,12 @@ import { useQueryClient } from '@tanstack/react-query';
 
 export function ProjectForm({ initialData }: { initialData?: Project | null }) {
   const isEdit = !!initialData;
+  // Legacy rows may store tags as a single JSON-ish string
+  // (e.g. ["python","mediapipe"]) — clean it before showing chips.
+  const sanitizedTags = (initialData?.tags || [])
+    .join(',')
+    .replace(/[\[\]"]/g, '')
+    .trim();
   const [pendingMedia, setPendingMedia] = useState<
     Map<string, PendingMediaItem>
   >(new Map());
@@ -72,7 +78,12 @@ export function ProjectForm({ initialData }: { initialData?: Project | null }) {
     defaultValues: {
       title: initialData?.title || '',
       image: isEdit ? undefined : new File([], ''),
-      tags: initialData?.tags || [],
+      tags: sanitizedTags
+        ? sanitizedTags
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
+        : [],
       categoryId: initialData?.categoryId || '',
       demo: initialData?.demo || '',
       github: initialData?.github || '',

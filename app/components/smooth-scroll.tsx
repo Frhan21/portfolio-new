@@ -19,6 +19,50 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => cancelFrame(update);
   }, []);
 
+  /**
+   * Anchor glide. Next.js App Router intercepts clicks on same-document
+   * `<a href="#…">` links and performs its own instant scroll, which fights
+   * Lenis. A capture-phase listener runs before that handler: it scrolls with
+   * `lenis.scrollTo` (respecting each section's scroll-margin-top) and marks
+   * the event handled so neither Next nor the browser teleports the page.
+   */
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.('a[href^="#"]');
+      if (!anchor) return;
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const section = document.getElementById(hash.slice(1));
+      if (!section) return;
+
+      event.preventDefault();
+      const lenis = lenisRef.current?.lenis;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const top = section.getBoundingClientRect().top + window.scrollY - margin;
+
+      if (lenis) {
+        lenis.scrollTo(top);
+      } else {
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+      history.pushState(null, '', hash);
+    }
+
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
   return (
     <ReactLenis
       root

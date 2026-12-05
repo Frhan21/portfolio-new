@@ -20,9 +20,12 @@ export default function MainLayout({
     <SmoothScroll>
       <ScrollProgress />
       <LandingPreloader />
-      <div className="w-full relative transition-colors duration-300 ease-in-out">
+      <div className="public-shell">
+        <a href="#main-content" className="public-skip">
+          Skip to content
+        </a>
         <Navbar />
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
         <Footer />
       </div>
     </SmoothScroll>

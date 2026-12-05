@@ -4,47 +4,56 @@ import { useQueryCategory } from '@/app/hooks/category-hooks/use-query-category'
 import { useQueryProject } from './hooks/use-query-project';
 import ProjectList from './project-list';
 import ProjectSkeleton from './project-skeleton';
+import Reveal from '@/components/public/reveal';
 
 const Project = () => {
   const project = useQueryProject();
   const category = useQueryCategory();
 
-  if (project.isLoading || category.isLoading) {
-    return (
-      <div
-        className="flex flex-col items-center justify-center w-full h-fit mt-20 md:px-12 px-4 mx-auto py-24"
-        id="projects"
-      >
-        <ProjectSkeleton cardCount={4} />
-      </div>
-    );
-  }
-
   return (
-    <div
-      className="flex flex-col items-center justify-center w-full h-fit mt-20 md:px-12 px-4 mx-auto py-24"
+    <section
       id="projects"
+      aria-labelledby="projects-heading"
+      className="public-container public-section scroll-mt-24"
     >
-      <div className="flex flex-col items-center justify-center w-full max-w-7xl mx-auto mb-12 text-center">
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <span className="text-primary font-bold tracking-widest text-sm uppercase">
-            PROJECTS
-          </span>
+      <Reveal direction="up" className="section-introduction">
+        <div>
+          <p className="hero-badge">
+            <span className="signal-dot" />
+            Selected work
+          </p>
+          <h2 id="projects-heading" className="public-heading">
+            Ideas, made real.
+          </h2>
         </div>
-        <span className="text-3xl md:text-5xl text-slate-900 dark:text-white font-extrabold max-w-2xl">
-          Some of the projects
-          <br />I have built 😅
-        </span>
-      </div>
+        <p className="public-muted">
+          A selection of my web development and UI design projects. Explore the
+          details, try a demo, or look through the code.
+        </p>
+      </Reveal>
 
-      {/* Client Component for Filtering */}
-      <div className="w-full max-w-7xl mx-auto">
+      {project.isLoading || category.isLoading ? (
+        <div role="status" aria-label="Loading projects">
+          <ProjectSkeleton cardCount={4} />
+        </div>
+      ) : project.isError ? (
+        <div role="status" className="public-card p-8">
+          <p className="public-muted">Projects could not be loaded.</p>
+          <button
+            type="button"
+            onClick={() => void project.refetch()}
+            className="public-button-secondary mt-4 min-h-11 px-5"
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
         <ProjectList
           projects={project.data?.items ?? []}
           categories={category.data?.items ?? []}
         />
-      </div>
-    </div>
+      )}
+    </section>
   );
 };
 

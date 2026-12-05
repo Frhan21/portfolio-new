@@ -140,7 +140,7 @@ const AuthForm = ({ type }: AuthFormProps) => {
           <div className="flex items-center justify-between mb-6 mt-2">
             <Link
               href="#"
-              className="text-sm text-[#FE7743] hover:underline transition-colors duration-300"
+              className="text-sm text-primary hover:underline transition-colors duration-300"
             >
               Forgot Password?
             </Link>
@@ -167,11 +167,11 @@ const AuthForm = ({ type }: AuthFormProps) => {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-6 transition-colors duration-300">
+      <p className="text-center text-sm text-muted-foreground mt-6 transition-colors duration-300">
         {isLogin ? "Don't have an account? " : 'Already have an account? '}
         <Link
           href={isLogin ? '/register' : '/login'}
-          className="font-semibold text-[#FE7743] hover:underline"
+          className="font-semibold text-primary hover:underline"
         >
           {isLogin ? 'Sign Up' : 'Sign In'}
         </Link>
@@ -184,7 +184,7 @@ const AuthForm = ({ type }: AuthFormProps) => {
       >
         <Link
           href="/"
-          className="text-center text-sm text-[#6B7280] dark:text-[#9CA3AF] transition-colors duration-300 hover:text-foreground hover:underline"
+          className="text-center text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground hover:underline"
         >
           Kembali ke halaman utama
         </Link>

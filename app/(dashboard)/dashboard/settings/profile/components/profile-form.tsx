@@ -180,15 +180,15 @@ export function ProfileForm({ initialProfile }: ProfileFormProps) {
         title="CV"
         description="Upload a PDF (max 5MB) to Cloudinary. The landing page hides the CV button when empty."
       >
-        <FieldGroup className="grid gap-4">
+        <FieldGroup className="grid grid-cols-1 gap-4">
           <Field>
             <FieldLabel htmlFor="cvFile">Upload PDF file</FieldLabel>
             <label
               htmlFor="cvFile"
-              className="flex items-center gap-3 rounded-md border border-dashed border-slate-300 dark:border-slate-700 px-4 py-3 cursor-pointer hover:border-primary transition-colors"
+              className="flex items-center gap-3 rounded-md border border-dashed border-muted-foreground/40 px-4 py-3 cursor-pointer hover:border-primary transition-colors"
             >
-              <FileUp className="size-4 shrink-0 text-slate-500" />
-              <span className="text-sm text-slate-500 dark:text-slate-400 truncate">
+              <FileUp className="size-4 shrink-0 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground truncate">
                 {cvFileName ?? 'Choose a PDF file to replace the current CV'}
               </span>
             </label>

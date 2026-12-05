@@ -322,7 +322,7 @@ export function ExperienceForm({
             </Button>
             {isEdit && (
               <Button
-                variant="destructive"
+                variant="ghost"
                 size="sm"
                 type="button"
                 onClick={handleDelete}

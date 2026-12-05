@@ -13,10 +13,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export const Input: FC<InputProps> = ({ icon: Icon, ...props }) => (
   <div className="relative mb-4">
     {Icon && (
-      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280] dark:text-[#9CA3AF]" />
+      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
     )}
     <input
-      className="w-full bg-[#F8F9FA] dark:bg-[#111827] text-[#1F2937] dark:text-[#F9FAFB] border border-gray-200 dark:border-gray-700 rounded-lg py-3 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FE7743]/50 transition-all duration-300"
+      className="w-full rounded-lg border border-border bg-[var(--dashboard-elevated)] py-3 pr-3 text-sm text-foreground caret-[#fe7743] transition-all duration-300 outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-[#fe7743]/50"
       style={{ paddingLeft: Icon ? '2.5rem' : '0.75rem' }}
       {...props}
     />
@@ -30,7 +30,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button: FC<ButtonProps> = ({ children, ...props }) => {
   return (
     <button
-      className="w-full bg-[#FE7743] text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+      className="w-full cursor-pointer rounded-lg bg-[#fe7743] px-4 py-3 font-bold text-[#10171c] transition-all duration-200 hover:bg-[#ff9e70] disabled:cursor-not-allowed disabled:opacity-50"
       {...props}
     >
       {children}

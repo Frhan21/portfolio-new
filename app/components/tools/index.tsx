@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'motion/react';
-import React, { useRef } from 'react';
+import type { CSSProperties, ElementType } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { FaGitAlt } from 'react-icons/fa';
 import {
   SiDocker,
@@ -24,131 +24,123 @@ import {
   SiVercel,
 } from 'react-icons/si';
 import { VscVscode } from 'react-icons/vsc';
-import { fadeIn, fadeUp } from '../motions';
+import Reveal from '@/components/public/reveal';
 
-type Tool = {
-  name: string;
-  icon: React.ElementType;
-  color: string;
-};
+type Tool = { name: string; icon: ElementType };
 
-const topTools: Tool[] = [
-  { name: 'React', icon: SiReact, color: 'text-cyan-400' },
-  { name: 'Next.js', icon: SiNextdotjs, color: 'text-black dark:text-white' },
-  { name: 'Laravel', icon: SiLaravel, color: 'text-red-500' },
-  { name: 'Node.js', icon: SiNodedotjs, color: 'text-green-500' },
-  { name: 'Express', icon: SiExpress, color: 'text-gray-500' },
-  { name: 'TypeScript', icon: SiTypescript, color: 'text-blue-500' },
-  { name: 'Tailwind', icon: SiTailwindcss, color: 'text-teal-400' },
-  { name: 'Go', icon: SiGo, color: 'text-cyan-500' },
-  { name: 'Python', icon: SiPython, color: 'text-yellow-500' },
+const tools: Tool[] = [
+  { name: 'React', icon: SiReact },
+  { name: 'Next.js', icon: SiNextdotjs },
+  { name: 'TypeScript', icon: SiTypescript },
+  { name: 'Node.js', icon: SiNodedotjs },
+  { name: 'Laravel', icon: SiLaravel },
+  { name: 'Go', icon: SiGo },
+  { name: 'Express', icon: SiExpress },
+  { name: 'Python', icon: SiPython },
+  { name: 'Tailwind', icon: SiTailwindcss },
+  { name: 'PostgreSQL', icon: SiPostgresql },
+  { name: 'Prisma', icon: SiPrisma },
+  { name: 'MongoDB', icon: SiMongodb },
+  { name: 'Docker', icon: SiDocker },
+  { name: 'Figma', icon: SiFigma },
+  { name: 'Git', icon: FaGitAlt },
+  { name: 'GitHub', icon: SiGithub },
+  { name: 'Vercel', icon: SiVercel },
+  { name: 'Firebase', icon: SiFirebase },
+  { name: 'Supabase', icon: SiSupabase },
+  { name: 'VS Code', icon: VscVscode },
 ];
 
-const bottomTools: Tool[] = [
-  { name: 'PostgreSQL', icon: SiPostgresql, color: 'text-blue-400' },
-  { name: 'MongoDB', icon: SiMongodb, color: 'text-green-600' },
-  { name: 'Figma', icon: SiFigma, color: 'text-pink-500' },
-  { name: 'VS Code', icon: VscVscode, color: 'text-blue-500' },
-  { name: 'Git', icon: FaGitAlt, color: 'text-orange-500' },
-  { name: 'GitHub', icon: SiGithub, color: 'text-black dark:text-white' },
-  { name: 'Vercel', icon: SiVercel, color: 'text-black dark:text-white' },
-  { name: 'Firebase', icon: SiFirebase, color: 'text-yellow-500' },
-  { name: 'Supabase', icon: SiSupabase, color: 'text-emerald-500' },
-  { name: 'Docker', icon: SiDocker, color: 'text-blue-500' },
-  {
-    name: 'Prisma',
-    icon: SiPrisma,
-    color: 'text-slate-800 dark:text-slate-200',
-  },
-];
-
-const ToolBadge = ({ tool }: { tool: Tool }) => (
-  <div className="flex items-center gap-3 bg-white dark:bg-card px-6 py-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 min-w-max mx-3 hover:border-primary hover:shadow-md transition-all cursor-pointer group">
-    <tool.icon
-      size={28}
-      className={`${tool.color} group-hover:scale-110 transition-transform`}
-    />
-    <span className="font-semibold text-slate-800 dark:text-slate-200">
-      {tool.name}
-    </span>
-  </div>
-);
+// Four parallel streams; adjacent columns flow in opposite directions at
+// different speeds so the wall never moves in lockstep.
+const columns = [
+  { duration: '30s', direction: 'normal' as const },
+  { duration: '38s', direction: 'reverse' as const },
+  { duration: '33s', direction: 'reverse' as const },
+  { duration: '42s', direction: 'normal' as const },
+].map((config, index) => ({
+  ...config,
+  tools: tools.filter((_, toolIndex) => toolIndex % 4 === index),
+}));
 
 const Tools = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const headerScale = useTransform(scrollYProgress, [0.1, 0.35], [0.95, 1]);
-  const headerOpacity = useTransform(scrollYProgress, [0.1, 0.3], [0, 1]);
+  const reduceMotion = useReducedMotion();
 
   return (
     <section
-      ref={sectionRef}
-      className="w-full flex flex-col items-center justify-center py-24 overflow-hidden"
       id="tech-stack"
+      aria-labelledby="tools-heading"
+      className="public-container public-section"
     >
-      <motion.div
-        style={{ scale: headerScale, opacity: headerOpacity }}
-        className="flex flex-col items-center justify-center gap-3 sm:gap-4 text-center px-4 max-w-3xl mb-10 sm:mb-16"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        variants={fadeIn}
-      >
-        <motion.div variants={fadeUp} className="flex items-center gap-2">
-          <span className="text-primary font-bold tracking-widest text-sm uppercase">
-            TECH STACK
-          </span>
-        </motion.div>
+      <div className="tools-layout">
+        <Reveal direction="up">
+          <div>
+            <p className="hero-badge">
+              <span className="signal-dot" />
+              Tech stack
+            </p>
+            <h2 id="tools-heading" className="public-heading">
+              Behind
+              <br />
+              the build.
+            </h2>
+            <p className="public-muted mt-6 max-w-sm text-sm leading-7">
+              Tools, frameworks, and random tech I genuinely enjoy using — every
+              day, in every project.
+            </p>
+          </div>
+        </Reveal>
 
-        <motion.h2
-          variants={fadeUp}
-          className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white"
-        >
-          What do I use for work? <br className="hidden sm:block" /> Check this
-          out 🔥
-        </motion.h2>
-
-        <motion.p
-          variants={fadeUp}
-          className="text-slate-500 dark:text-slate-400 mt-1 sm:mt-2 text-sm sm:text-base"
-        >
-          Tools, frameworks, and random tech I genuinely enjoy using.
-        </motion.p>
-      </motion.div>
-
-      {/* Marquee 1 - Moves Left */}
-      <div className="relative flex overflow-x-hidden w-full group py-4">
-        {/* Gradient Masks */}
-        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
-
-        <div className="animate-marquee flex whitespace-nowrap group-hover:[animation-play-state:paused]">
-          {[...topTools, ...topTools, ...topTools].map((tool, index) => (
-            <ToolBadge key={index} tool={tool} />
-          ))}
-        </div>
-      </div>
-
-      {/* Marquee 2 - Moves Right */}
-      <div className="relative flex overflow-x-hidden w-full group py-4 mt-2">
-        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
-
-        <div
-          className="animate-marquee flex whitespace-nowrap group-hover:[animation-play-state:paused]"
-          style={{ animationDirection: 'reverse' }}
-        >
-          {[...bottomTools, ...bottomTools, ...bottomTools].map(
-            (tool, index) => (
-              <ToolBadge key={index} tool={tool} />
-            )
-          )}
-        </div>
+        {reduceMotion ? (
+          <ul className="flex flex-wrap gap-2.5">
+            {tools.map(({ name, icon: Icon }) => (
+              <li key={name} className="tool-chip">
+                <Icon aria-hidden="true" />
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Reveal direction="up" delay={0.1}>
+            <div className="tools-marquee">
+              {columns.map(
+                ({ tools: columnTools, duration, direction }, index) => (
+                  <div
+                    key={index}
+                    className={`tools-column${
+                      index === 3
+                        ? ' max-[1100px]:hidden'
+                        : index === 2
+                          ? ' max-[800px]:hidden'
+                          : ''
+                    }`}
+                    style={
+                      {
+                        '--marquee-duration': duration,
+                        '--marquee-direction': direction,
+                      } as CSSProperties
+                    }
+                  >
+                    {[0, 1].map((copy) => (
+                      <ul
+                        key={copy}
+                        aria-hidden={copy === 1 ? 'true' : undefined}
+                        className="m-0 list-none p-0"
+                      >
+                        {columnTools.map(({ name, icon: Icon }) => (
+                          <li key={`${copy}-${name}`} className="tool-chip">
+                            <Icon aria-hidden="true" />
+                            <span>{name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ))}
+                  </div>
+                )
+              )}
+            </div>
+          </Reveal>
+        )}
       </div>
     </section>
   );

@@ -45,6 +45,29 @@ export function DataTable<TData, TValue>({
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
 
+  // Whether the table overflows its container (mobile) — enables a sticky
+  // last column so row actions stay reachable without scrolling.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [canScroll, setCanScroll] = React.useState(false);
+
+  React.useEffect(() => {
+    const outer = scrollRef.current;
+    // The Table primitive wraps rows in its own overflow container.
+    const el = outer?.querySelector<HTMLElement>(
+      '[data-slot="table-container"]'
+    );
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => setCanScroll(el.scrollWidth > el.clientWidth + 1);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data, columns, isLoading]);
+
+  const stickyLast = canScroll
+    ? 'sticky right-0 z-10 border-l border-border/60'
+    : '';
+
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
@@ -99,6 +122,7 @@ export function DataTable<TData, TValue>({
       </div>
 
       <div
+        ref={scrollRef}
         className="max-w-full overflow-x-auto"
         tabIndex={0}
         aria-label="Scrollable data table"
@@ -106,11 +130,19 @@ export function DataTable<TData, TValue>({
         <Table className="min-w-[720px]">
           <TableHeader className="bg-muted/45">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow className="hover:bg-transparent" key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
+              <TableRow
+                className="bg-muted/45 hover:bg-transparent"
+                key={headerGroup.id}
+              >
+                {headerGroup.headers.map((header, headerIndex) => (
                   <TableHead
                     key={header.id}
-                    className="h-11 px-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground"
+                    className={`h-11 px-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground ${
+                      canScroll &&
+                      headerIndex === headerGroup.headers.length - 1
+                        ? `${stickyLast} bg-inherit`
+                        : ''
+                    }`}
                   >
                     {header.isPlaceholder
                       ? null
@@ -165,10 +197,18 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
-                  className="group h-[72px] border-border/60 hover:bg-primary/[0.035]"
+                  className="group h-[72px] border-border/60 bg-[var(--dashboard-surface,var(--card))] hover:bg-primary/[0.035]"
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-4 py-3">
+                  {row.getVisibleCells().map((cell, cellIndex) => (
+                    <TableCell
+                      key={cell.id}
+                      className={`px-4 py-3 ${
+                        canScroll &&
+                        cellIndex === row.getVisibleCells().length - 1
+                          ? `${stickyLast} bg-inherit`
+                          : ''
+                      }`}
+                    >
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()

@@ -2,7 +2,6 @@ import React from 'react';
 import dynamicImport from 'next/dynamic';
 import Home from '../components/home';
 import About from '../components/about';
-import { ParallaxBackground } from '../components/parallax-background';
 import { getPublicPortfolioProfile } from '@/server/services/profile.server';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +30,7 @@ const Page = async () => {
 
   return (
     <div className="flex flex-col relative w-full overflow-x-clip">
-      <ParallaxBackground />
+      {/* Depth is scoped to the hero instead of painting full-document glow layers. */}
 
       <Home profile={profile} />
       <About profile={profile} />

@@ -36,10 +36,10 @@ export default function DashboardSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-none bg-transparent [&_[data-sidebar=sidebar]]:bg-[#17232b] [&_[data-sidebar=sidebar]]:text-[#f4efe8]"
+      className="border-none bg-transparent [&_[data-sidebar=sidebar]]:bg-[var(--dash-side-bg)] [&_[data-sidebar=sidebar]]:text-[var(--dash-side-ink)]"
       {...props}
     >
-      <SidebarHeader className="border-b border-white/8">
+      <SidebarHeader className="border-b border-[var(--dash-side-line)]">
         <div
           className={`flex items-center gap-3 py-4 ${open ? 'px-3' : 'px-0 justify-center'}`}
         >
@@ -48,10 +48,10 @@ export default function DashboardSidebar({
           </div>
           {open && (
             <div className="flex flex-col leading-none">
-              <span className="text-sm font-semibold tracking-tight text-white">
+              <span className="text-sm font-semibold tracking-tight text-[var(--dash-side-ink)]">
                 Portfolio
               </span>
-              <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">
+              <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--dash-side-faint)]">
                 Content studio
               </span>
             </div>
@@ -61,7 +61,7 @@ export default function DashboardSidebar({
 
       <SidebarContent className="px-1 py-3">
         <SidebarGroup>
-          <SidebarGroupLabel className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
+          <SidebarGroupLabel className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--dash-side-faint)]">
             {open ? 'Workspace' : ''}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -74,7 +74,7 @@ export default function DashboardSidebar({
                       asChild
                       isActive={active}
                       tooltip={menu.title}
-                      className="h-10 rounded-xl px-3 text-white/65 transition-colors hover:bg-white/7 hover:text-white data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground data-[active=true]:shadow-[0_10px_28px_-16px_rgba(254,119,67,0.9)]"
+                      className="h-10 rounded-xl px-3 text-[var(--dash-side-muted)] transition-colors hover:bg-[var(--dash-side-hover)] hover:text-[var(--dash-side-ink)] data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground data-[active=true]:shadow-[0_10px_28px_-16px_rgba(254,119,67,0.9)]"
                     >
                       <Link
                         href={menu.url}
@@ -98,7 +98,7 @@ export default function DashboardSidebar({
 
         {/* Settings Menu */}
         <SidebarGroup className="mt-2">
-          <SidebarGroupLabel className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
+          <SidebarGroupLabel className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--dash-side-faint)]">
             {open ? 'Settings' : ''}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -111,7 +111,7 @@ export default function DashboardSidebar({
                       asChild
                       isActive={active}
                       tooltip={menu.title}
-                      className="h-10 rounded-xl px-3 text-white/65 transition-colors hover:bg-white/7 hover:text-white data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground"
+                      className="h-10 rounded-xl px-3 text-[var(--dash-side-muted)] transition-colors hover:bg-[var(--dash-side-hover)] hover:text-[var(--dash-side-ink)] data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground"
                     >
                       <Link
                         href={menu.url}
@@ -135,11 +135,11 @@ export default function DashboardSidebar({
       </SidebarContent>
 
       {open && (
-        <SidebarFooter className="border-t border-white/8 p-3">
+        <SidebarFooter className="border-t border-[var(--dash-side-line)] p-3">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center justify-between rounded-xl border border-white/10 px-3 py-3 text-xs font-medium text-white/60 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white"
+            className="flex items-center justify-between rounded-xl border border-[var(--dash-side-line)] px-3 py-3 text-xs font-medium text-[var(--dash-side-muted)] transition-colors hover:border-[var(--dash-side-faint)] hover:bg-[var(--dash-side-hover)] hover:text-[var(--dash-side-ink)]"
           >
             View portfolio
             <ArrowUpRight className="size-3.5" />
